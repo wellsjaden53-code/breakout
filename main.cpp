@@ -62,7 +62,11 @@ info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
 info.pApplicationInfo = &app;
 info.enabledExtensionCount = extCount;
 info.ppEnabledExtensionNames = exts;
-info.enabledLayerCount = 1;
+#ifdef NDEBUG
+info.enabledLayerCount = 0;   // the Windows build uses this
+#else
+info.enabledLayerCount = 1;   // your Linux build uses this
+#endif
 info.ppEnabledLayerNames = layers;
 
 if (vkCreateInstance(&info, nullptr, &instance) != VK_SUCCESS)
