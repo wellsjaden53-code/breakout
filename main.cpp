@@ -349,7 +349,7 @@ void drawFrame() {
 
 
 
-int r(){
+int run(){
     createWindow();
     createInstance();
     createSurface();
