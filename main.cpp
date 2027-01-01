@@ -69,8 +69,9 @@ info.enabledLayerCount = 1;   // your Linux build uses this
 #endif
 info.ppEnabledLayerNames = layers;
 
-if (vkCreateInstance(&info, nullptr, &instance) != VK_SUCCESS)
-    throw std::runtime_error("No instance");
+VkResult result = vkCreateInstance(&info, nullptr, &instance);
+if (result != VK_SUCCESS)
+    throw std::runtime_error("No instance, code " + std::to_string(result));
 }
 
 void createSurface() {
