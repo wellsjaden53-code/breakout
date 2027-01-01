@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <vector>
 #include <cmath>
+#include <string>
 
 GLFWwindow* window;
 VkInstance instance;
