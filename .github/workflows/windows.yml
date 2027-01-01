@@ -1,0 +1,17 @@
+name: Windows build
+on: [push, workflow_dispatch]   # run on every push, or by button
+
+jobs:
+  build:
+    runs-on: windows-latest     # GitHub's Windows machine
+    steps:
+      - uses: actions/checkout@v4      # get your code
+      - uses: jakoch/install-vulkan-sdk-action@v1   # a community-made Vulkan installer
+        with:
+          cache: true
+      - run: cmake -B build
+      - run: cmake --build build --config Release   # validation layer off
+      - uses: actions/upload-artifact@v4   # save the exe for download
+        with:
+          name: breakout-windows
+          path: build/Release/breakout.exe
