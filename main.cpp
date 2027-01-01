@@ -3,6 +3,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <vector>
+#include <cmath>
 
 GLFWwindow* window;
 VkInstance instance;
@@ -348,7 +349,7 @@ void drawFrame() {
 
 
 
-int main(){
+int r(){
     createWindow();
     createInstance();
     createSurface();
@@ -364,6 +365,8 @@ int main(){
     createBricks();
 
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+
+    double lastMouseX = 0;
 
     while (!glfwWindowShouldClose(window)) {
         glfwPollEvents();
@@ -386,7 +389,24 @@ int main(){
         glfwGetWindowSize(window, &winW, &winH);
 
         // convert window units to pixels (they differ with display scaling)
-        if (winW > 0)
+        // mouse: only when it has moved
+        if (winW > 0 && mouseX != lastMouseX)
+            paddleX = static_cast<float>(mouseX * extent.width / winW) - 50.0f;
+        lastMouseX = mouseX;
+
+        // controller: use the first one found
+        GLFWgamepadstate pad;
+        for (int j = GLFW_JOYSTICK_1; j <= GLFW_JOYSTICK_LAST; j++) {
+            if (!glfwGetGamepadState(j, &pad)) continue;   // nothing usable here
+
+            float stick = pad.axes[GLFW_GAMEPAD_AXIS_LEFT_X];  // -1 left, 1 right
+            if (std::fabs(stick) > 0.15f)       // ignore stick drift
+                paddleX += stick * 600.0f * dt;
+
+            if (pad.buttons[GLFW_GAMEPAD_BUTTON_DPAD_LEFT])  paddleX -= 600.0f * dt;
+            if (pad.buttons[GLFW_GAMEPAD_BUTTON_DPAD_RIGHT]) paddleX += 600.0f * dt;
+            break;
+        }
             paddleX = static_cast<float>(mouseX * extent.width / winW) - 50.0f;
         if (paddleX <0) paddleX = 0;
         if (paddleX > extent.width - 100.0f) paddleX = extent.width - 100.0f;
@@ -436,4 +456,16 @@ int main(){
     vkDestroyInstance(instance, nullptr);
     glfwDestroyWindow(window);
     glfwTerminate();
+    return 0;
+}
+
+int main() {
+    try {
+        return run();                       // the game
+    } catch (const std::exception& e) {     // one of your "throw" lines fired
+        std::cout << "ERROR: " << e.what() << "\n";
+        std::cout << "Press Enter to close\n";
+        std::cin.get();                     // keeps the terminal open
+        return 1;
+    }
 }
