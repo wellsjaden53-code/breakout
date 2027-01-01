@@ -363,6 +363,8 @@ int main(){
 
     createBricks();
 
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+
     while (!glfwWindowShouldClose(window)) {
         glfwPollEvents();
 
@@ -370,9 +372,22 @@ int main(){
         float dt = static_cast<float>(now - last);
         last = now;
 
-        if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS)  paddleX -= 5;
-        if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) paddleX +=5;
+        if (dt > 0.02f) dt = 0.02f;   // never simulate a giant step
 
+        if (glfwGetWindowAttrib(window, GLFW_ICONIFIED)) {  // minimized?
+            glfwWaitEvents();   // sleep until something happens
+            continue;           // skip moving and drawing
+        }
+
+        double mouseX, mouseY;                         // GLFW fills these in
+        glfwGetCursorPos(window, &mouseX, &mouseY);    // measured from the window's top left
+
+        int winW, winH;
+        glfwGetWindowSize(window, &winW, &winH);
+
+        // convert window units to pixels (they differ with display scaling)
+        if (winW > 0)
+            paddleX = static_cast<float>(mouseX * extent.width / winW) - 50.0f;
         if (paddleX <0) paddleX = 0;
         if (paddleX > extent.width - 100.0f) paddleX = extent.width - 100.0f;
 
